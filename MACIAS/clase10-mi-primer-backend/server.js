@@ -22,6 +22,7 @@ db.run(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL,
     correo TEXT NOT NULL UNIQUE,
+    edad INTEGER NOT NULL,
     password TEXT NOT NULL,
     fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP
   )
@@ -34,9 +35,9 @@ app.get('/api/mensaje', (req, res) => {
 });
 
 app.post('/api/usuarios', async (req, res) => {
-  const { nombre, correo, password } = req.body;
+  const { nombre, correo, edad, password } = req.body;
 
-  if (!nombre || !correo || !password) {
+  if (!nombre || !correo || edad === undefined || edad === '' || !password) {
     return res.status(400).json({
       mensaje: 'Todos los campos son obligatorios'
     });
@@ -45,11 +46,11 @@ app.post('/api/usuarios', async (req, res) => {
   try {
     const passwordCifrado = await bcrypt.hash(password, 10);
     const consulta = `
-      INSERT INTO usuarios (nombre, correo, password)
-      VALUES (?, ?, ?)
+      INSERT INTO usuarios (nombre, correo, edad, password)
+      VALUES (?, ?, ?, ?)
     `;
 
-    db.run(consulta, [nombre, correo, passwordCifrado], function (error) {
+    db.run(consulta, [nombre, correo, Number(edad), passwordCifrado], function (error) {
       if (error) {
         if (error.message.includes('UNIQUE')) {
           return res.status(409).json({
@@ -66,7 +67,8 @@ app.post('/api/usuarios', async (req, res) => {
         usuario: {
           id: this.lastID,
           nombre,
-          correo
+          correo,
+          edad: Number(edad)
         }
       });
     });
@@ -79,7 +81,7 @@ app.post('/api/usuarios', async (req, res) => {
 
 app.get('/api/usuarios', (req, res) => {
   const consulta = `
-    SELECT id, nombre, correo, fecha_registro
+    SELECT id, nombre, correo, edad, fecha_registro
     FROM usuarios
   `;
 

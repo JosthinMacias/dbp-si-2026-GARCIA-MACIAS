@@ -64,6 +64,7 @@
     <form id="formularioRegistro">
       <input type="text" id="nombre" placeholder="Nombre completo" required>
       <input type="email" id="correo" placeholder="Correo electrónico" required>
+      <input type="number" id="edad" placeholder="Edad" min="1" required>
       <input type="password" id="password" placeholder="Contraseña" required>
       <button type="submit">Registrar usuario</button>
     </form>
@@ -84,11 +85,13 @@
 
       const nombre = document.getElementById('nombre').value;
       const correo = document.getElementById('correo').value;
+      const edad = document.getElementById('edad').value;
       const password = document.getElementById('password').value;
 
       const datosUsuario = {
         nombre,
         correo,
+        edad,
         password
       };
 
@@ -130,6 +133,7 @@
           div.innerHTML = `
             <strong>${usuario.nombre}</strong><br>
             Correo: ${usuario.correo}<br>
+            Edad: ${usuario.edad}<br>
             Fecha: ${usuario.fecha_registro}
           `;
           listaUsuarios.appendChild(div);
